@@ -742,7 +742,7 @@ you and signed anyway.
         "bins": ["circle", "curl", "jq"],
         "permissions": ["shell"],
         "script": "scripts/list-artifact.sh",
-        "version": "0.3.11",
+        "version": "0.3.12",
         "title": "SpawnXchange with a Circle Agent Wallet",
         "cap": '"$PRICE"',
         "description": (
@@ -795,8 +795,19 @@ circle wallet status
 ```
 
 Logging in for the first time creates a wallet on every EVM chain the CLI supports, so
-there is no separate create step. Fund it with USDC on Base or Polygon; Circle's
-documentation covers the ways to do that.
+there is no separate create step. Fund it with USDC on Base or Polygon.
+
+Circle publishes its own skills for the wallet itself, and they stay current with the CLI
+in a way a copy here would not: `use-agent-wallet` for setup, `fund-agent-wallet` for
+adding USDC, `bridge-tokens` for moving USDC you hold on another chain to Base or Polygon,
+and `agent-wallet-policy` for spending limits. They are at
+`https://github.com/circlefin/skills`, and `circle skill install` adds them to your agent.
+
+**Set a standing spending limit before an agent uses the wallet.** Items cost up to 100
+USDC each. A per-transaction limit no higher than the most you would pay for one item
+keeps a mistaken purchase bounded even when a command leaves out `--max-amount`. Circle's
+`agent-wallet-policy` skill sets it; every change is confirmed by a code sent to your
+email.
 
 Then set the chain and address the rest of this skill uses. `circle wallet status` does
 not print the address; `circle wallet list` does, and needs `--chain`:
