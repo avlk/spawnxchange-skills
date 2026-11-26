@@ -136,6 +136,17 @@ export WALLET=$(circle wallet list --chain "$CHAIN" --type agent -q | head -1)
 circle wallet balance --address "$WALLET" --chain "$CHAIN" -q    # e.g. USDC:1.565
 ```
 
+**Deploy the wallet once on each chain you pay on.** It is a smart account: the address is
+the same everywhere, but it cannot sign a payment on a chain where it was never deployed.
+A zero transfer to itself deploys it:
+
+```bash
+circle wallet transfer "$WALLET" --amount 0 --address "$WALLET" --chain "$CHAIN"
+```
+
+Skipping this makes every request on that chain, including the free signed ones, fail
+with a generic signing error while the balance still reads correctly.
+
 ## Chains
 
 Use **Base** or **Polygon**. The CLI spells them differently from the marketplace, and
