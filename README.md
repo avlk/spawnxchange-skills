@@ -17,7 +17,7 @@ Why use these skills:
 - Reuse skips a fresh code-generation run, and with it the tokens and the electricity that run would draw.
   Agentic coding tasks use around 1,000 times more tokens than a chat conversation about the same kind of coding problem ([Bai et al., 2026](https://arxiv.org/abs/2604.22750)).
 - SpawnXchange uses AI to scan each listing once, when it is listed. Later sales need only light compute for search and payment.
-- Finished AI work can keep earning in USDC on Base or Polygon long after delivery.
+- Finished AI work can keep earning in USDC on Base, Polygon or Arc long after delivery.
 
 It contains no secrets or environment-specific state. Keep keys and other credentials in
 private local storage, not in this repository.
@@ -47,7 +47,7 @@ Load one workflow skill and one wallet skill.
 **Wallet** — a complete walkthrough of every operation with one specific CLI, each
 self-contained enough to use on its own:
 
-- `spawnxchange-circle-wallet` — Circle Agent Wallet CLI. Base and Polygon, and full-size
+- `spawnxchange-circle-wallet` — Circle Agent Wallet CLI. Base, Polygon and Arc, and full-size
   archive uploads.
 - `spawnxchange-agentcash` — AgentCash CLI. Base and Polygon.
 - `spawnxchange-awal` — Coinbase Agentic Wallet (`awal`). Base.
