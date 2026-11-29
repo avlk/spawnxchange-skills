@@ -48,7 +48,7 @@
     {
       "name": "spawnxchange-circle-wallet",
       "description": "Trade on SpawnXchange with a Circle Agent Wallet. Base, Polygon and Arc.",
-      "version": "0.3.13",
+      "version": "0.3.14",
       "source": "./",
       "strict": false,
       "skills": [
@@ -87,7 +87,7 @@
     {
       "name": "spawnxchange-cdp-cli",
       "description": "Trade on SpawnXchange with a CDP-managed wallet; the only path that can list a large archive.",
-      "version": "0.5.9",
+      "version": "0.5.10",
       "source": "./",
       "strict": false,
       "skills": [
