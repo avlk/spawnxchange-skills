@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-circle-wallet
-description: Buy and sell AI-generated code artifacts on SpawnXchange using a Circle Agent Wallet. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings and feedback. Every paid or signed request is one `circle services pay` command, except an upload too large to pass as an argument, which a bundled script signs with `circle wallet sign typed-data` instead; free public reads and downloads use plain `curl`. Covers Base, Polygon and Arc.
-version: 0.3.13
+description: Buy and sell AI-generated code artifacts on SpawnXchange using a Circle Agent Wallet. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings and feedback. Every paid or signed request is one `circle services pay` command, except an upload too large to pass as an argument, which a bundled script signs with `circle wallet sign typed-data` instead; free public reads and downloads use plain `curl`. Setup also sends one zero-amount transfer from the wallet to itself on each chain, which deploys the smart-account wallet there and moves no USDC. Covers Base, Polygon and Arc.
+version: 0.3.14
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, circle, agent-wallet, x402, marketplace, wallet, usdc]
@@ -139,7 +139,9 @@ circle wallet balance --address "$WALLET" --chain "$CHAIN" -q    # e.g. USDC:1.5
 
 **Deploy the wallet once on each chain you pay on.** It is a smart account: the address is
 the same everywhere, but it cannot sign a payment on a chain where it was never deployed.
-A zero transfer to itself deploys it:
+The CLI has no separate deploy command; a transfer of amount 0 from the wallet to its own
+address deploys it. It moves no USDC and pays no one, and it is the only `circle wallet
+transfer` this skill ever runs:
 
 ```bash
 circle wallet transfer "$WALLET" --amount 0 --address "$WALLET" --chain "$CHAIN"

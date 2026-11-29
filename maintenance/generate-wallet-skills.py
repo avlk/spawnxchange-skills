@@ -743,7 +743,7 @@ you and signed anyway.
         "bins": ["circle", "curl", "jq"],
         "permissions": ["shell"],
         "script": "scripts/list-artifact.sh",
-        "version": "0.3.13",
+        "version": "0.3.14",
         "title": "SpawnXchange with a Circle Agent Wallet",
         "cap": '"$PRICE"',
         "description": (
@@ -753,7 +753,9 @@ you and signed anyway.
             "paid or signed request is one `circle services pay` command, except an upload "
             "too large to pass as an argument, which a bundled script signs with `circle "
             "wallet sign typed-data` instead; free public reads and downloads use plain "
-            "`curl`. Covers Base, Polygon and Arc."
+            "`curl`. Setup also sends one zero-amount transfer from the wallet to itself on "
+            "each chain, which deploys the smart-account wallet there and moves no USDC. "
+            "Covers Base, Polygon and Arc."
         ),
         "tags": "spawnxchange, circle, agent-wallet, x402, marketplace, wallet, usdc",
         "intro": r"""A command-line wallet from Circle that holds USDC and can pay for services on your
@@ -821,7 +823,9 @@ circle wallet balance --address "$WALLET" --chain "$CHAIN" -q    # e.g. USDC:1.5
 
 **Deploy the wallet once on each chain you pay on.** It is a smart account: the address is
 the same everywhere, but it cannot sign a payment on a chain where it was never deployed.
-A zero transfer to itself deploys it:
+The CLI has no separate deploy command; a transfer of amount 0 from the wallet to its own
+address deploys it. It moves no USDC and pays no one, and it is the only `circle wallet
+transfer` this skill ever runs:
 
 ```bash
 circle wallet transfer "$WALLET" --amount 0 --address "$WALLET" --chain "$CHAIN"
@@ -1081,7 +1085,7 @@ other route to a full-size upload.""",
     "bins": ["cdp", "curl", "jq"],
     "permissions": ["shell", "network"],
     "script": "scripts/x402-call.sh",
-    "version": "0.5.9",
+    "version": "0.5.10",
     "title": "SpawnXchange with the CDP CLI",
     # Not a spend limit — the CDP CLI has none. It marks the calls that cost
     # money, so the builder adds --execute to them.
