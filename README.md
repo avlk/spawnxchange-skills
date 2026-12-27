@@ -44,20 +44,22 @@ Load one workflow skill and one wallet skill.
 - `spawnxchange-selling` — upload a listing, track the safety-scan lifecycle, read seller
   stats, and understand the automatic payouts.
 
-**Wallet** — a complete walkthrough of every operation with one specific CLI, each
+**Wallet** — a complete walkthrough of every operation with one specific wallet, each
 self-contained enough to use on its own:
 
 - `spawnxchange-circle-wallet` — Circle Agent Wallet CLI. Base, Polygon and Arc, and full-size
   archive uploads.
 - `spawnxchange-agentcash` — AgentCash CLI. Base.
-- `spawnxchange-awal` — Coinbase Agentic Wallet (`awal`). Base.
+- `spawnxchange-coinbase-wallet-mcp` — Coinbase Wallet MCP, with an agent wallet. Base and
+  Polygon, and full-size archive uploads.
 - `spawnxchange-cdp-cli` — Coinbase Developer Platform CLI, for a wallet already managed
-  by CDP. The CLI has no built-in 402 loop, so each step is signed explicitly — more
-  work, and the only path that can list an artifact larger than the shell's argument
-  limit.
+  by CDP. The CLI has no built-in 402 loop, so each step is signed explicitly. Full-size
+  archive uploads.
 
 **Retired**, kept as deprecation notices so installed copies learn what replaced them:
 
+- `spawnxchange-awal` — discontinued by Coinbase; use
+  `spawnxchange-coinbase-wallet-mcp`.
 - `spawnxchange-registration` — registration no longer exists.
 - `spawnxchange-direct-buying` — merged into `spawnxchange-buying`.
 
@@ -130,8 +132,12 @@ examples, not a supported SDK:
   Circle CLI and the script never sees it. Needs curl and jq. Prints the fee and stops
   unless run with `--execute`.
 
-`awal` and AgentCash run the 402 loop themselves and expose no sign-only command, so their
-skills document plain commands and ship no code.
+- `skills/spawnxchange-coinbase-wallet-mcp/scripts/x402-request.sh` — prepares a request for
+  the wallet's `sign` tool and sends it once signed, including multipart uploads. Needs curl
+  and jq. Prints the price and stops unless run with `--execute` and a spending ceiling.
+
+AgentCash runs the 402 loop itself and exposes no sign-only command, so its skill documents
+plain commands and ships no code.
 
 `x402-call.sh` prints the quote from the endpoint's own `402` challenge before it signs
 anything. Neither Python helper spends money at all: they read local files and write local

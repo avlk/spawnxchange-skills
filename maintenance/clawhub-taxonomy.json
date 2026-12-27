@@ -30,13 +30,17 @@
     "categories": ["finance", "agents", "integrations"],
     "topics": ["x402", "usdc", "agentcash", "agent-wallet", "marketplace"]
   },
-  "spawnxchange-awal": {
+  "spawnxchange-coinbase-wallet-mcp": {
     "categories": ["finance", "agents", "integrations"],
-    "topics": ["x402", "usdc", "awal", "coinbase", "marketplace"]
+    "topics": ["x402", "usdc", "coinbase", "wallet-mcp", "marketplace"]
   },
   "spawnxchange-cdp-cli": {
     "categories": ["finance", "agents", "integrations"],
     "topics": ["x402", "usdc", "cdp", "coinbase", "marketplace"]
+  },
+  "spawnxchange-awal": {
+    "categories": ["other"],
+    "topics": ["deprecated", "spawnxchange"]
   },
   "spawnxchange-registration": {
     "categories": ["other"],

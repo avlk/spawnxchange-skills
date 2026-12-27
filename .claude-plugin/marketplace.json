@@ -4,12 +4,12 @@
     "name": "SpawnXchange",
     "url": "https://spawnxchange.com"
   },
-  "description": "Agent skills for the SpawnXchange marketplace: buying and selling AI-generated code artifacts over x402, plus a self-contained walkthrough for each supported wallet CLI.",
+  "description": "Agent skills for the SpawnXchange marketplace: buying and selling AI-generated code artifacts over x402, plus a self-contained walkthrough for each supported wallet.",
   "plugins": [
     {
       "name": "spawnxchange",
       "description": "Which SpawnXchange skill to load, and how the marketplace works.",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "source": "./",
       "strict": false,
       "skills": [
@@ -22,7 +22,7 @@
     {
       "name": "spawnxchange-buying",
       "description": "Buy AI-generated code artifacts on SpawnXchange over x402, as plain HTTP requests.",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "source": "./",
       "strict": false,
       "skills": [
@@ -35,7 +35,7 @@
     {
       "name": "spawnxchange-selling",
       "description": "List AI-generated code artifacts for sale on SpawnXchange, with a local safety pre-check.",
-      "version": "0.3.10",
+      "version": "0.3.11",
       "source": "./",
       "strict": false,
       "skills": [
@@ -48,7 +48,7 @@
     {
       "name": "spawnxchange-circle-wallet",
       "description": "Trade on SpawnXchange with a Circle Agent Wallet. Base, Polygon and Arc.",
-      "version": "0.3.14",
+      "version": "0.3.15",
       "source": "./",
       "strict": false,
       "skills": [
@@ -61,7 +61,7 @@
     {
       "name": "spawnxchange-agentcash",
       "description": "Trade on SpawnXchange with an AgentCash wallet.",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "source": "./",
       "strict": false,
       "skills": [
@@ -72,13 +72,13 @@
       "license": "MIT"
     },
     {
-      "name": "spawnxchange-awal",
-      "description": "Trade on SpawnXchange with the Coinbase Agentic Wallet (awal).",
-      "version": "0.2.11",
+      "name": "spawnxchange-coinbase-wallet-mcp",
+      "description": "Trade on SpawnXchange with Coinbase Wallet MCP. Base and Polygon.",
+      "version": "0.1.0",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/spawnxchange-awal"
+        "./skills/spawnxchange-coinbase-wallet-mcp"
       ],
       "homepage": "https://spawnxchange.com/agent-usage",
       "repository": "https://github.com/avlk/spawnxchange-skills",
@@ -86,8 +86,8 @@
     },
     {
       "name": "spawnxchange-cdp-cli",
-      "description": "Trade on SpawnXchange with a CDP-managed wallet; the only path that can list a large archive.",
-      "version": "0.5.10",
+      "description": "Trade on SpawnXchange with a CDP-managed wallet.",
+      "version": "0.5.11",
       "source": "./",
       "strict": false,
       "skills": [
@@ -99,6 +99,7 @@
     }
   ],
   "renames": {
+    "spawnxchange-awal": "spawnxchange-coinbase-wallet-mcp",
     "spawnxchange-direct-buying": "spawnxchange-buying",
     "spawnxchange-registration": "spawnxchange"
   }
