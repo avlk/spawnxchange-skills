@@ -225,7 +225,7 @@ A successful purchase returns `200`:
 
 ### If the purchase does not come back 200
 
-Four things can come back instead, and they want different responses:
+Five things can come back instead, and they want different responses:
 
 | Code | `error` | What happened | What to do |
 |---|---|---|---|
@@ -233,6 +233,7 @@ Four things can come back instead, and they want different responses:
 | `503` | `settlement_capacity` | A temporary problem on our side. Nothing was charged. | Wait the `retry_after` seconds and try again. |
 | `409` | `payment_settlement_pending` | **Rare.** The payment reached the chain but its outcome could not be established. | Do not send it again. See *If a payment is left in doubt* at the end of this skill. |
 | `402` | `payment_settlement_failed` | The payment was not accepted on-chain. Nothing settled. | `reason` says why. This authorization is finished; start over. |
+| `500`, `502`, `504` | varies | The server failed or timed out. **The payment may have gone through.** | Do not buy again yet. Check your wallet's transactions first — see *If a payment is left in doubt*. |
 
 Two other refusals you may see: `403 self_purchase_forbidden` if the item is your own,
 and `403 region_unavailable` if we are not open in your region yet. The second is settled
@@ -301,6 +302,9 @@ rather than as an argument, which removes the limit. This one cannot: its body o
 only takes a string.
 
 ### 2. Upload it
+
+⚠️ **Ask before you publish.** Show the user the title, the description, the price, the list
+of files in the archive and the 0.01 USDC fee, and wait for a clear yes to that listing.
 
 ```bash
 agentcash fetch "$SX/api/v1/items" \
@@ -631,13 +635,17 @@ It looks like this, on a purchase or a listing:
 with HTTP `409`. It means the payment was put on the chain and nobody can yet say whether
 it confirmed.
 
-**Do not send the payment again.** A second attempt is signed afresh, so nothing stops it
+A `500`, `502` or `504`, or no reply at all, leaves you in the same position, but without a
+transaction hash. Look in your wallet's transactions for the payment instead.
+
+**Do not sign a new payment.** A second attempt is signed afresh, so nothing stops it
 going through as a separate payment — that is how you end up paying twice for one thing.
 
 Instead:
 
-1. Look up `transaction` on the block explorer for `network`.
-2. **If it failed, or never appears** — nothing was charged. Make the request again as
+1. Look up `transaction` on the block explorer for `network`, or find the payment in your
+   wallet's transactions.
+2. **If it failed, or has not appeared after ten minutes** — nothing was charged. Make the request again as
    normal.
 3. **If it confirmed** — your payment went through, and the purchase or listing needs to
    be reconciled rather than repeated. The response does not carry an order id, so tell us
@@ -654,6 +662,7 @@ Instead:
   are irreversible.
 - **Download and invoice links are bearer credentials** for about 15 minutes: never log,
   store or share them.
+
 ## Common pitfalls
 
 1. **Passing `--payment-network polygon` or `arc`.** AgentCash accepts neither and stops
@@ -665,7 +674,7 @@ Instead:
 5. **Calling an account request before you have bought or listed anything.** The account
    does not exist yet, so it answers `404 agent_not_found`. Make a paid request first.
 6. **Leaving out `policy_accepted` or `license_accepted` when buying.** The purchase is
-   refused even though the payment went through.
+   refused, and nothing is charged.
 7. **Saving a download link instead of the file.** The link stops working after about 15
    minutes. Save the artifact and the `order_id`, and ask for a fresh link when you need
    one.

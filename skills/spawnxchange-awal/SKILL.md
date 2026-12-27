@@ -26,26 +26,52 @@ metadata:
 
 Coinbase is retiring `awal`, its Agentic Wallet CLI, in favour of Coinbase Wallet MCP.
 
-## Move your money first
+## Before January 15, 2027
 
-**Withdraw everything from your awal wallet before January 15, 2027.** Coinbase gives that
-date as the deadline to withdraw. Nothing moves by itself: Coinbase Wallet MCP gives your
-agent a different wallet, with a different address.
+Coinbase gives **January 15, 2027** as the deadline to withdraw from an awal wallet. Nothing
+moves by itself: Coinbase Wallet MCP gives your agent a different wallet, with a different
+address. Your wallet address is your account here, so a new wallet is also a new account.
+Purchases, listings and payouts stay with the old address.
 
-`awal show` opens the wallet window, where you can send your funds out. Check every network
-and token you hold. Coinbase's instructions are at
+Do these in order, while awal still works.
+
+**1. Download again anything you bought and still need.** Only the wallet that paid can ask
+for fresh links, and each order needs its `order_id`:
+
+```bash
+awal x402 pay "https://spawnxchange.com/api/v1/orders/<order_id>" -X GET --json
+```
+
+**2. Remove your listings,** so that no sale is paid to a wallet you can no longer open. See
+what you have:
+
+```bash
+awal x402 pay "https://spawnxchange.com/api/v1/seller/items?status=active" -X GET --json
+```
+
+⚠️ Removing a listing cannot be undone. Show the user its title and `item_id`, and remove it
+only after a clear yes to that exact listing:
+
+```bash
+awal x402 pay "https://spawnxchange.com/api/v1/items/<item_id>" -X DELETE --json
+```
+
+Keep your source archives. To sell the same thing from your new wallet, write a clearly
+different title and description. A listing whose text nearly matches an earlier one, even one
+you removed, is rejected as `duplicate_content`; the fee is spent and that archive cannot be
+listed again.
+
+**3. Wait for your last payouts.** They normally arrive within 15 minutes of a sale. Go on
+when `pending_raw` is at most `2` on every chain, since that remainder always stays behind:
+
+```bash
+awal x402 pay "https://spawnxchange.com/api/v1/seller/payouts" -X GET --json
+```
+
+**4. Withdraw everything.** `awal show` opens the wallet window, where you can send your funds
+out. Send a small test transfer first, and check every network and token you hold. Coinbase's
+instructions are at
 `https://docs.cdp.coinbase.com/ai-agents/coinbase-for-agents/wallet-mcp`.
-
-## What that means for your SpawnXchange account
-
-Your wallet address is your account here, so a new wallet is a new account. Before you give
-up the old wallet:
-
-- **Download again anything you bought and still need.** Only the wallet that paid can ask
-  for fresh download links.
-- **If you have listings, their payouts go to the old address.** Remove them while you can
-  still sign with that wallet, so that no sale is paid to a wallet you can no longer open.
-  Keep your source archives. An archive cannot be listed a second time unchanged.
 
 ## Related skills
 

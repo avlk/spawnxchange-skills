@@ -32,8 +32,10 @@
 # WALLET_ADDRESS must be set to the agent wallet's address.
 #
 # The request is kept in a private temporary directory between the two steps, so
-# `send` repeats exactly what was checked. It is removed once the marketplace
-# has answered; `discard` removes one you decided not to send.
+# `send` repeats exactly what was checked. It is removed once the marketplace has
+# given a definite answer. After a lost reply or a server error it is kept, so the
+# same single-use authorization can be sent again instead of signing a second one.
+# `discard` removes a request you no longer need.
 #
 # The host, the USDC contracts and the networks are fixed below, because the
 # reply that says what to sign is written by whoever answers the URL.
@@ -64,7 +66,8 @@ x402_request() {
     # the HTTP status; the reply goes to the file named in $2.
     call() {
       cd "$1"
-      local -a args=(-sS --proto '=https' --max-redirs 0 -o "$2" -w '%{http_code}'
+      # -q ignores ~/.curlrc, which could add a proxy or change the output.
+      local -a args=(-q -sS --globoff --proto '=https' --max-redirs 0 -o "$2" -w '%{http_code}'
                      -X "$(cat method)")
       if [ -f metadata.json ]; then
         # curl sets the multipart Content-Type itself, with its boundary.
@@ -74,6 +77,20 @@ x402_request() {
       fi
       [ ! -f header.txt ] || args+=(-H @header.txt)
       curl "${args[@]}" "$(cat url)"
+    }
+
+    # What to say when a request was sent but its result is not known. A payment
+    # that may have settled must never be described as "nothing happened".
+    outcome_unknown() {
+      if [ "$(jq -r '.message.value | tonumber' "$1/typed.json")" -eq 0 ]; then
+        echo "It moves no money, so it is safe to prepare again. First check whether it" >&2
+        echo "already took effect, so that you do not repeat it for nothing." >&2
+      else
+        jq -r '"IT MAY HAVE BEEN PAID: \(.message.value) raw USDC units to \(.message.to), chain \(.domain.chainId)."' \
+          "$1/typed.json" >&2
+        echo "Do not prepare it again until the wallet's transaction history shows that this" >&2
+        echo "payment did not go through. A new signature is a new payment." >&2
+      fi
     }
 
     local command="${1:-}"
@@ -86,18 +103,29 @@ x402_request() {
         [ $# -eq 1 ] || die "usage: x402-request.sh discard <request>"
         local dir
         dir=$(request_dir "$1")
+        if [ -f "$dir/sent" ]; then
+          echo "discarded $1, but it had already been sent and its outcome is unknown." >&2
+          outcome_unknown "$dir"
+        else
+          echo "discarded $1; nothing was sent" >&2
+        fi
         rm -rf "$dir"
-        echo "discarded $1; nothing was sent" >&2
         return 0 ;;
 
       send)
         [ $# -eq 2 ] || die "usage: x402-request.sh send <request> <signature>"
-        local dir code
+        local dir code sent_before=0
         dir=$(request_dir "$1")
+        [ ! -f "$dir/sent" ] || sent_before=1
         [[ "$2" =~ ^0x([0-9a-fA-F]{2}){65,}$ ]] \
           || die "the signature must be the 0x... value returned by the wallet's sign tool"
 
         if [ "$(date +%s)" -ge "$(jq -r '.message.validBefore' "$dir/typed.json")" ]; then
+          if [ "$sent_before" -eq 1 ]; then
+            echo "this request has expired. It was sent earlier and its outcome is unknown." >&2
+            outcome_unknown "$dir"
+            return 1
+          fi
           rm -rf "$dir"
           die "this request expired before it was sent. Nothing happened; prepare it again." 1
         fi
@@ -110,15 +138,28 @@ x402_request() {
           + (if $c[0].extensions then {extensions: $c[0].extensions} else {} end)' \
           | base64 | tr -d '\n' | sed 's/^/PAYMENT-SIGNATURE: /' > "$dir/header.txt"
 
+        : > "$dir/sent"
         if ! code=$(call "$dir" reply); then
-          echo "no reply from the marketplace. Run the same send command again: it repeats" >&2
-          echo "the same single-use authorization, so it cannot be charged twice." >&2
+          echo "no reply from the marketplace, so the outcome is unknown. Run the same send" >&2
+          echo "command again: it repeats the same single-use authorization, so it cannot be" >&2
+          echo "charged twice." >&2
           return 1
         fi
         cat "$dir/reply"; echo
         echo "HTTP $code" >&2
+        case "$code" in
+          2??) rm -rf "$dir"; return 0 ;;
+          5??)
+            echo "The server failed, so the outcome is unknown. Wait a few seconds and run the" >&2
+            echo "same send command again: it cannot be charged twice." >&2
+            return 1 ;;
+        esac
+        if [ "$sent_before" -eq 1 ]; then
+          echo "This was a repeat. The refusal may only mean that the first attempt arrived." >&2
+          outcome_unknown "$dir"
+        fi
         rm -rf "$dir"
-        case "$code" in 2??) return 0 ;; *) return 1 ;; esac ;;
+        return 1 ;;
 
       *) die "usage: x402-request.sh prepare|send|discard ... (see the header of this script)" ;;
     esac
@@ -153,6 +194,8 @@ x402_request() {
       || die "set WALLET_ADDRESS to the agent wallet's 0x address"
     [[ "$url" =~ ^https://spawnxchange\.com/api/v1/[^[:space:]]+$ ]] \
       || die "refusing: the URL must start with https://spawnxchange.com/api/v1/"
+    # curl resolves ".." itself, which would leave /api/v1/.
+    case "$url" in *..*|*%2[eE]*) die "refusing: the URL must not contain .. or %2e" ;; esac
 
     local caip2 chain_id usdc
     case "$network" in
@@ -220,7 +263,7 @@ x402_request() {
     # Everything signed below comes from that reply, so check each part first.
     jq -e --arg usdc "$usdc" '
         (.asset | ascii_downcase) == $usdc
-        and (.amount | type == "string" and test("^[0-9]{1,15}$"))
+        and (.amount | type == "string" and test("^(0|[1-9][0-9]{0,14})$"))
         and (.payTo | type == "string" and test("^0x[0-9a-fA-F]{40}$"))
         and (.maxTimeoutSeconds | type == "number" and . >= 1 and . <= 600)
         and (.extra.name | type == "string") and (.extra.version | type == "string")' \

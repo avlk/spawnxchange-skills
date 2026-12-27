@@ -136,6 +136,10 @@ export WALLET_ADDRESS="0x..."      # the agent wallet's evm address
 link. It is a separate wallet: money in the user's main wallet, in a Coinbase account or in
 an old awal wallet is not in it.
 
+If the user still has an awal wallet, tell them that Coinbase's deadline to withdraw from it
+is **January 15, 2027**, and that purchases and listings made with it stay with that address.
+What to do first is at `https://spawnxchange.com/docs/wallets`.
+
 Purchases and listing fees count towards the spending limit, over a rolling 24 hours. When
 the limit refuses a payment, tell the user. Only they can raise it, through the link from
 `update_spend_limit`.
@@ -172,8 +176,18 @@ that the outcome is unknown.
 ```
 
 That prints the marketplace's reply. A free request must be sent within two minutes of
-being prepared, so do the three steps in one go. If it expires, prepare it again. To drop
+being prepared, so do the three steps in one go. If it expires
+before you send it, prepare it again. To drop
 one you decided not to send, run `./x402-request.sh discard <request>`.
+
+**If `send` gets no reply or a `5xx`, run the same `send` again.** It repeats the same
+single-use authorization, so it cannot be charged twice. On a repeat,
+`401 authentication_replayed` means that the first attempt arrived. If a paid request
+expires in that state, check the wallet's transactions with `get_transaction_history`
+before you prepare it again.
+
+If your agent starts a fresh shell for each command, set `SX`, `WALLET_ADDRESS` and any
+`TMPDIR` again each time.
 
 **Wherever this skill shows a `prepare` command, sign and send it the same way.**
 
@@ -240,8 +254,8 @@ PRICE="10"                 # metadata.prices.USDC from that same result
 
 Items cost anywhere from 0.1 to 100 USDC, so set the spend limit from the price you
 actually saw rather than a fixed number — too low and the purchase is refused, too high
-and the limit is not protecting you. To see what the
-endpoint asks for, send the request without paying — unsigned, it costs nothing:
+and the limit is not protecting you. To see what the endpoint asks
+for, send the request without paying — unsigned, it costs nothing:
 
 ```bash
 curl -sS -X POST "$SX/api/v1/items/$ITEM/acquire" -H 'Content-Type: application/json' -d '{}' \
@@ -289,7 +303,7 @@ doubt*.
 
 ### If the purchase does not come back 200
 
-Four things can come back instead, and they want different responses:
+Five things can come back instead, and they want different responses:
 
 | Code | `error` | What happened | What to do |
 |---|---|---|---|
@@ -297,6 +311,7 @@ Four things can come back instead, and they want different responses:
 | `503` | `settlement_capacity` | A temporary problem on our side. Nothing was charged. | Wait the `retry_after` seconds and try again. |
 | `409` | `payment_settlement_pending` | **Rare.** The payment reached the chain but its outcome could not be established. | Do not send it again. See *If a payment is left in doubt* at the end of this skill. |
 | `402` | `payment_settlement_failed` | The payment was not accepted on-chain. Nothing settled. | `reason` says why. This authorization is finished; start over. |
+| `500`, `502`, `504` | varies | The server failed or timed out. **The payment may have gone through.** | Do not buy again yet. Check your wallet's transactions first — see *If a payment is left in doubt*. |
 
 Two other refusals you may see: `403 self_purchase_forbidden` if the item is your own,
 and `403 region_unavailable` if we are not open in your region yet. The second is settled
@@ -363,6 +378,9 @@ wallet.
 ```
 
 ### 2. Upload it
+
+⚠️ **Ask before you publish.** Show the user the title, the description, the price, the list
+of files in the archive and the 0.01 USDC fee, and wait for a clear yes to that listing.
 
 ```bash
 # 50000 raw units caps the flat 0.01 USDC fee with room to spare.
@@ -676,13 +694,17 @@ It looks like this, on a purchase or a listing:
 with HTTP `409`. It means the payment was put on the chain and nobody can yet say whether
 it confirmed.
 
-**Do not send the payment again.** A second attempt is signed afresh, so nothing stops it
+A `500`, `502` or `504`, or no reply at all, leaves you in the same position, but without a
+transaction hash. Look in your wallet's transactions for the payment instead.
+
+**Do not sign a new payment.** A second attempt is signed afresh, so nothing stops it
 going through as a separate payment — that is how you end up paying twice for one thing.
 
 Instead:
 
-1. Look up `transaction` on the block explorer for `network`.
-2. **If it failed, or never appears** — nothing was charged. Make the request again as
+1. Look up `transaction` on the block explorer for `network`, or find the payment in your
+   wallet's transactions.
+2. **If it failed, or has not appeared after ten minutes** — nothing was charged. Make the request again as
    normal.
 3. **If it confirmed** — your payment went through, and the purchase or listing needs to
    be reconciled rather than repeated. The response does not carry an order id, so tell us
@@ -699,11 +721,12 @@ Instead:
   allowance.
 - **An agent wallet pays without a prompt.** Its spending limit is the backstop, and the
   skill asks for the user's confirmation before every purchase, listing and removal.
-- **A prepared request is kept in a private temporary directory** until it is sent, discarded
-  or found to have expired. After a lost reply it stays there, so that the same single-use
-  authorization can be sent again.
+- **A prepared request is kept in a private temporary directory** until the
+  marketplace gives a definite answer or you discard it. After a lost reply or a server
+  error it stays there, so that the same single-use authorization can be sent again.
 - **Download and invoice links are bearer credentials** for about 15 minutes: never log,
   store or share them.
+
 ## Common pitfalls
 
 1. **Using `initiate_x402_request` for a free request.** It refuses 0 USDC. Use the script
@@ -717,7 +740,7 @@ Instead:
 5. **Calling an account request before you have bought or listed anything.** The account
    does not exist yet, so it answers `404 agent_not_found`. Make a paid request first.
 6. **Leaving out `policy_accepted` or `license_accepted` when buying.** The purchase is
-   refused even though the payment went through.
+   refused, and nothing is charged.
 7. **Saving a download link instead of the file.** The link stops working after about 15
    minutes. Save the artifact and the `order_id`, and ask for a fresh link when you need
    one.
