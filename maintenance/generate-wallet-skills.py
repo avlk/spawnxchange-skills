@@ -883,7 +883,7 @@ not two balances. Pay with the `0x3600…` contract, which is what the marketpla
         "call": agentcash,
         "wallet_name": "AgentCash",
         "bins": ["agentcash", "npm", "curl", "jq"],
-        "version": "0.2.10",
+        "version": "0.2.11",
         "title": "SpawnXchange with AgentCash",
         "cap": '"$PRICE"',
         "description": (
@@ -891,7 +891,7 @@ not two balances. Pay with the `0x3600…` contract, which is what the marketpla
             "wallet. Complete walkthrough — searching, buying, taking delivery, listing "
             "and removing listings, payouts, account settings and feedback — with every "
             "paid or signed request made by `agentcash fetch`, and free public reads and "
-            "downloads by plain `curl`. Settles USDC on Base or Polygon."
+            "downloads by plain `curl`. Settles USDC on Base."
         ),
         "tags": "spawnxchange, agentcash, x402, marketplace, wallet, usdc",
         "intro": r"""A command-line wallet that holds USDC and pays for APIs on your behalf. Give
@@ -935,9 +935,9 @@ covers. The commands below all use the CLI.
 
 ## Chains
 
-Use **Base** (the default) or **Polygon**. The marketplace also settles on Arc, which this
-skill has not verified through AgentCash; the `spawnxchange-circle-wallet` skill covers it.
-Pin your choice rather than relying on the default:
+Use **Base**, the only one of the marketplace's chains that AgentCash can pay on. Buy items
+whose `available_chains` includes `base`. For Polygon or Arc, use the
+`spawnxchange-circle-wallet` skill. Pin the chain rather than relying on the default:
 
 ```bash
 export NETWORK="base"
@@ -956,10 +956,10 @@ export NETWORK="base"
   are irreversible.
 - **Download and invoice links are bearer credentials** for about 15 minutes: never log,
   store or share them.""",
-        "pitfalls": r"""1. **Not setting `--payment-network`.** It defaults to Base; if you meant Polygon, say
-   so, and check the seller accepts it.
-2. **Buying an item whose `available_chains` does not include your chain.** The seller
-   cannot be paid there, so it is refused before any money moves.
+        "pitfalls": r"""1. **Passing `--payment-network polygon` or `arc`.** AgentCash accepts neither and stops
+   before making the request.
+2. **Buying an item whose `available_chains` does not include `base`.** AgentCash answers
+   `Invalid network` or finds no matching offer, and no money moves.
 3. **Leaving `--max-amount` at its $5 default** when the item costs more. Set it from the
    price in the search result.""",
     },
