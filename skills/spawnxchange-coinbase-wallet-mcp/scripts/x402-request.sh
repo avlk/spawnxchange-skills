@@ -44,7 +44,8 @@
 # writes only to its own temporary directory, and removes only the files it put
 # there.
 #
-# Requires: curl, jq, and the standard tools mktemp, date, od, head, tr, cp, rm.
+# Requires: curl, jq, and the standard tools basename, cat, cp, date, grep,
+# head, mktemp, od, rm, rmdir, tr.
 
 x402_request() {
   (
@@ -67,14 +68,16 @@ x402_request() {
     }
 
     # Remove a request: only the files this script creates, each named here, and
-    # then the empty directory.
+    # then the empty directory. It never deletes anything unless it is inside a
+    # request directory, whatever shell options are in force.
     remove_request() {
+      case "$1" in "$tmp_root"/spx-x402.*) ;; *) return 1 ;; esac
       (
-        cd "$1"
+        cd "$1" || exit 1
         rm -f method url body.json metadata.json archive_name archive.zip archive.tar.gz \
               challenge.json requirement.json typed.json header.txt sent reply
-      )
-      rmdir "$1"
+      ) || return 1
+      rmdir "$1" || echo "left behind: $1" >&2
     }
 
     # Send the stored request, with the payment header once there is one. Prints
@@ -117,7 +120,7 @@ x402_request() {
       discard)
         [ $# -eq 1 ] || die "usage: x402-request.sh discard <request>"
         local dir
-        dir=$(request_dir "$1")
+        dir=$(request_dir "$1") || exit 2
         if [ -f "$dir/sent" ]; then
           echo "discarded $1, but it had already been sent and its outcome is unknown." >&2
           outcome_unknown "$dir"
@@ -130,7 +133,7 @@ x402_request() {
       send)
         [ $# -eq 2 ] || die "usage: x402-request.sh send <request> <signature>"
         local dir code sent_before=0
-        dir=$(request_dir "$1")
+        dir=$(request_dir "$1") || exit 2
         [ ! -f "$dir/sent" ] || sent_before=1
         [[ "$2" =~ ^0x([0-9a-fA-F]{2}){65,}$ ]] \
           || die "the signature must be the 0x... value returned by the wallet's sign tool"

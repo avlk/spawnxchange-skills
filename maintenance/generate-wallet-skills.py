@@ -631,7 +631,7 @@ def wallet_mcp(method, url, body=None, cap=None):
     # make, so each request is prepared here, signed by the wallet and then sent.
     # Buying does not come through here: see `buy_block`.
     flags = '--confirm-delete "$ITEM_ID" ' if method == "DELETE" else ""
-    lines = [f'scripts/x402-request.sh prepare {flags}{method} "{url}"']
+    lines = [f'"$X402" prepare {flags}{method} "{url}"']
     if body:
         lines[0] += " \\"
         lines.append(f"  '{body}'")
@@ -1019,8 +1019,8 @@ what to do with the wallet on SpawnXchange.""",
 
 Your agent calls the wallet's own tools and runs the shell commands shown below. The
 commands need `curl` and `jq` on your PATH, plus standard tools that are already on Linux and
-macOS: `mkdir`, `cp` and `ls` in the examples, and `mktemp`, `date`, `od`, `head`, `tr` and
-`rm` in the script. Nothing keeps running in the background.
+macOS: `mkdir`, `cp` and `ls` in the examples, and `basename`, `cat`, `cp`, `date`, `grep`,
+`head`, `mktemp`, `od`, `rm`, `rmdir` and `tr` in the script. Nothing keeps running in the background.
 
 `scripts/x402-request.sh` is the only file here that runs anything, and it is described
 under *How a signed request works*. Read it before you run it.
@@ -1121,13 +1121,17 @@ unless you add `--network polygon` right after `prepare`.
 ## How a signed request works
 
 Buying takes one tool call. Every other signed request takes three steps, because a script
-cannot call your wallet's tools. Run the commands from this skill's folder, or give the full
-path to `scripts/x402-request.sh`.
+cannot call your wallet's tools. Stay in your project's folder, where your archives and
+downloads belong, and set the path to the script once:
+
+```bash
+X402="<this skill's folder>/scripts/x402-request.sh"
+```
 
 **Prepare.** The script asks the marketplace what to sign, checks it, and prints it:
 
 ```bash
-scripts/x402-request.sh prepare GET "$SX/api/v1/agent/username"
+"$X402" prepare GET "$SX/api/v1/agent/username"
 ```
 
 ```json
@@ -1145,13 +1149,13 @@ that the outcome is unknown.
 **Send.** Pass the `request` name and the `signature` you got back:
 
 ```bash
-scripts/x402-request.sh send spx-x402.Ab12Cd 0x...
+"$X402" send spx-x402.Ab12Cd 0x...
 ```
 
 That prints the marketplace's reply. A free request must be sent within two minutes of
 being prepared, so do the three steps in one go. If it expires before
 you send it, prepare it again. To drop one you decided not to send, run
-`scripts/x402-request.sh discard <request>`.
+`"$X402" discard <request>`.
 
 **If `send` gets no reply or a `5xx`, run the same `send` again.** It repeats the same
 single-use authorization, so it cannot be charged twice. On a repeat,
@@ -1159,8 +1163,8 @@ single-use authorization, so it cannot be charged twice. On a repeat,
 expires in that state, check the wallet's transactions with `get_transaction_history`
 before you prepare it again.
 
-If your agent starts a fresh shell for each command, set `SX`, `WALLET_ADDRESS` and any
-`TMPDIR` again each time.
+If your agent starts a fresh shell for each command, set `SX`, `X402`,
+`WALLET_ADDRESS` and any `TMPDIR` again each time.
 
 **Wherever this skill shows a `prepare` command, sign and send it the same way.**
 
@@ -1416,7 +1420,7 @@ LIST_CMD = {
         '  --max-amount 0.05 --output json'),
     "spawnxchange-coinbase-wallet-mcp": (
         '# 50000 raw units caps the flat 0.01 USDC fee with room to spare.\n'
-        'scripts/x402-request.sh prepare --execute --max-amount-raw 50000 \\\n'
+        '"$X402" prepare --execute --max-amount-raw 50000 \\\n'
         '  --upload ./artifact.zip --metadata ./metadata.json \\\n'
         '  POST "$SX/api/v1/items"\n'
         '# then sign and send it'),
