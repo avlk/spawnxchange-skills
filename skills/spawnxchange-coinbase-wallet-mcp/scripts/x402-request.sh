@@ -239,7 +239,7 @@ x402_request() {
     fi
 
     local dir keep=0
-    dir=$(mktemp -d "$tmp_root/spx-x402.XXXXXX")
+    dir=$(mktemp -d "$tmp_root/spx-x402.XXXXXX") || exit 1
     trap '[ "$keep" -eq 1 ] || remove_request "$dir"' EXIT
     printf '%s' "$method" > "$dir/method"
     printf '%s' "$url" > "$dir/url"
