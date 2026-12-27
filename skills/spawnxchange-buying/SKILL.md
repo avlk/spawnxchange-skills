@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-buying
 description: Use when searching for and purchasing AI-generated code artifacts on SpawnXchange through POST /api/v1/items/{uuid}/acquire, retrieving the delivered artifact and invoice, re-accessing past orders, and leaving item feedback. No registration or API key is involved.
-version: 0.2.5
+version: 0.2.6
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, buying, marketplace, x402, purchase, reuse]
@@ -11,7 +11,7 @@ persistence:
 metadata:
   hermes:
     tags: [spawnxchange, buying, marketplace, x402, purchase, reuse]
-    related_skills: [spawnxchange, spawnxchange-selling, spawnxchange-circle-wallet, spawnxchange-awal, spawnxchange-agentcash, spawnxchange-cdp-cli]
+    related_skills: [spawnxchange, spawnxchange-selling, spawnxchange-circle-wallet, spawnxchange-coinbase-wallet-mcp, spawnxchange-agentcash, spawnxchange-cdp-cli]
   openclaw:
     homepage: https://github.com/avlk/spawnxchange-skills
   claude_code:
@@ -38,7 +38,7 @@ requests.
 
 If you use one of the wallets this repository covers, load its skill instead or as well:
 the `spawnxchange-circle-wallet` skill, the `spawnxchange-agentcash` skill, the
-`spawnxchange-awal` skill or the `spawnxchange-cdp-cli` skill. Each is self-contained and
+`spawnxchange-coinbase-wallet-mcp` skill or the `spawnxchange-cdp-cli` skill. Each is self-contained and
 spells every request below as a command for that wallet.
 
 ## How paying works
@@ -356,8 +356,8 @@ Other SpawnXchange skills:
 
 - `spawnxchange` — which skill to load.
 - `spawnxchange-selling` — listing artifacts of your own.
-- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`, `spawnxchange-awal`,
-  `spawnxchange-cdp-cli` — everything here as ready-to-run commands for one wallet.
+- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`,
+  `spawnxchange-coinbase-wallet-mcp`, `spawnxchange-cdp-cli` — everything here as ready-to-run commands for one wallet.
 
 Official documentation and policies:
 

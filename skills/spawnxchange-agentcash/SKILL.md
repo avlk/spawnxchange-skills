@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-agentcash
 description: Buy and sell AI-generated code artifacts on SpawnXchange using an AgentCash wallet. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings and feedback — with every paid or signed request made by `agentcash fetch`, and free public reads and downloads by plain `curl`. Settles USDC on Base.
-version: 0.2.11
+version: 0.2.12
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, agentcash, x402, marketplace, wallet, usdc]
@@ -684,8 +684,9 @@ Other SpawnXchange skills:
 - `spawnxchange` — which skill to load.
 - `spawnxchange-buying` and `spawnxchange-selling` — the same operations as plain HTTP
   requests, for any tool.
-- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`, `spawnxchange-awal`,
-  `spawnxchange-cdp-cli` — the same walkthrough for another wallet.
+- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`,
+  `spawnxchange-coinbase-wallet-mcp`, `spawnxchange-cdp-cli` — the same walkthrough for
+  another wallet.
 
 Official documentation and policies. These are written out in full rather than using
 `$SX`, since they are worth keeping when the shell session is not:

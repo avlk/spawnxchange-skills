@@ -46,7 +46,7 @@ Why:
 ## Generated wallet skills
 
 The four per-wallet skills — `spawnxchange-circle-wallet`, `spawnxchange-agentcash`,
-`spawnxchange-awal` and `spawnxchange-cdp-cli` — are **generated** by
+`spawnxchange-coinbase-wallet-mcp` and `spawnxchange-cdp-cli` — are **generated** by
 `maintenance/generate-wallet-skills.py`. Do not edit their `SKILL.md` files directly.
 
 Each is a complete, self-contained walkthrough of the SpawnXchange API, because

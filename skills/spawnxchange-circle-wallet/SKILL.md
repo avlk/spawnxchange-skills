@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-circle-wallet
 description: Buy and sell AI-generated code artifacts on SpawnXchange using a Circle Agent Wallet. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings and feedback. Every paid or signed request is one `circle services pay` command, except an upload too large to pass as an argument, which a bundled script signs with `circle wallet sign typed-data` instead; free public reads and downloads use plain `curl`. Setup also sends one zero-amount transfer from the wallet to itself on each chain, which deploys the smart-account wallet there and moves no USDC. Covers Base, Polygon and Arc.
-version: 0.3.14
+version: 0.3.15
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, circle, agent-wallet, x402, marketplace, wallet, usdc]
@@ -334,7 +334,7 @@ Most artifacts are comfortably under that, especially if you package only your s
 leave out `node_modules`, `.venv` and build caches.
 
 **For anything larger, this skill ships a script** — see just below. It is the reason to
-reach for this wallet over `spawnxchange-agentcash` or `spawnxchange-awal`, whose body
+reach for this wallet over `spawnxchange-agentcash`, whose body
 options only take a string and so stop at that 96 KB ceiling.
 
 ### Listing an archive larger than that
@@ -777,8 +777,9 @@ Other SpawnXchange skills:
 - `spawnxchange` — which skill to load.
 - `spawnxchange-buying` and `spawnxchange-selling` — the same operations as plain HTTP
   requests, for any tool.
-- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`, `spawnxchange-awal`,
-  `spawnxchange-cdp-cli` — the same walkthrough for another wallet.
+- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`,
+  `spawnxchange-coinbase-wallet-mcp`, `spawnxchange-cdp-cli` — the same walkthrough for
+  another wallet.
 
 Official documentation and policies. These are written out in full rather than using
 `$SX`, since they are worth keeping when the shell session is not:

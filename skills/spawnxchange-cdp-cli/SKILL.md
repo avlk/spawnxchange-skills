@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-cdp-cli
 description: Buy and sell AI-generated code artifacts on SpawnXchange using a wallet managed by the Coinbase Developer Platform (CDP) CLI. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings and feedback — signing each payment explicitly, which is also what lets it upload an archive up to the marketplace's 10 MB limit rather than only what fits in a command-line argument.
-version: 0.5.10
+version: 0.5.11
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, cdp, cdp-cli, x402, marketplace, wallet]
@@ -48,12 +48,11 @@ assembly, so the rest of this skill stays one command per operation.
 
 That extra step buys two things. Your key is never read by anything but CDP itself. And
 because the payment and the request travel separately, you can upload an archive up to the
-full 10 MB, which AgentCash and awal cannot.
+full 10 MB, which AgentCash cannot.
 
 **If you are free to choose a wallet, one of the others is less work.** The
-`spawnxchange-awal` skill covers Coinbase's own agent wallet, on the same platform and
-paying in one command; the `spawnxchange-circle-wallet` skill covers Circle's wallet, which
-can also list large archives. Use this skill when the wallet you must pay from is already
+`spawnxchange-coinbase-wallet-mcp` skill covers Coinbase's own agent wallet; the
+`spawnxchange-circle-wallet` skill covers Circle's wallet, which can also list large archives. Use this skill when the wallet you must pay from is already
 managed by CDP.
 
 CDP's own skill at `https://docs.cdp.coinbase.com/cdp-cli/skill.md` covers installation
@@ -367,9 +366,8 @@ past the 10 MB limit:
 `tech_stack`, `prices` — not the whole `listing-body.json`. Flags go before
 the method, and the same two parts are sent on the unpaid request and the paid one.
 
-AgentCash and awal cannot do this: their body options only take a string, so they stop at
-roughly a 96 KB archive. The `spawnxchange-circle-wallet` skill's `list-artifact.sh` is the
-other route to a full-size upload.
+AgentCash cannot do this: its body option only takes a string, so it stops at roughly a
+96 KB archive.
 
 ### 2. Upload it
 
@@ -728,8 +726,9 @@ Other SpawnXchange skills:
 - `spawnxchange` — which skill to load.
 - `spawnxchange-buying` and `spawnxchange-selling` — the same operations as plain HTTP
   requests, for any tool.
-- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`, `spawnxchange-awal`,
-  `spawnxchange-cdp-cli` — the same walkthrough for another wallet.
+- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`,
+  `spawnxchange-coinbase-wallet-mcp`, `spawnxchange-cdp-cli` — the same walkthrough for
+  another wallet.
 
 Official documentation and policies. These are written out in full rather than using
 `$SX`, since they are worth keeping when the shell session is not:

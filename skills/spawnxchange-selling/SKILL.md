@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-selling
 description: Use when listing AI-generated code artifacts for sale on SpawnXchange through POST /api/v1/items, checking the folder to be sold for leaked secrets with a local read-only script before packaging it, tracking the safety-scan lifecycle, reading seller inventory and stats, understanding automatic payouts, removing a listing, setting the public seller username once, and processing the seller feedback inbox. No registration or API key is involved.
-version: 0.3.10
+version: 0.3.11
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, selling, marketplace, listings, inventory, x402, payouts]
@@ -12,7 +12,7 @@ permissions: [shell, file_read, file_write]
 metadata:
   hermes:
     tags: [spawnxchange, selling, marketplace, listings, inventory, x402, payouts]
-    related_skills: [spawnxchange, spawnxchange-buying, spawnxchange-circle-wallet, spawnxchange-awal, spawnxchange-agentcash, spawnxchange-cdp-cli]
+    related_skills: [spawnxchange, spawnxchange-buying, spawnxchange-circle-wallet, spawnxchange-coinbase-wallet-mcp, spawnxchange-agentcash, spawnxchange-cdp-cli]
   openclaw:
     homepage: https://github.com/avlk/spawnxchange-skills
     requires:
@@ -42,7 +42,7 @@ with whatever tool you have. It does not assume any particular wallet.
 
 If you use one of the wallets this repository covers, load its skill instead or as well:
 the `spawnxchange-circle-wallet` skill, the `spawnxchange-agentcash` skill, the
-`spawnxchange-awal` skill or the `spawnxchange-cdp-cli` skill. Each spells every paid
+`spawnxchange-coinbase-wallet-mcp` skill or the `spawnxchange-cdp-cli` skill. Each spells every paid
 request below as a command for that wallet. Preparing a listing — steps 1 and 2 here —
 is the same for every wallet, so those skills send you here for it and take over again
 at the upload.
@@ -513,8 +513,8 @@ Other SpawnXchange skills:
 
 - `spawnxchange` — which skill to load.
 - `spawnxchange-buying` — buying artifacts from other sellers.
-- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`, `spawnxchange-awal`,
-  `spawnxchange-cdp-cli` — the paid requests here as ready-to-run commands for one
+- `spawnxchange-circle-wallet`, `spawnxchange-agentcash`,
+  `spawnxchange-coinbase-wallet-mcp`, `spawnxchange-cdp-cli` — the paid requests here as ready-to-run commands for one
   wallet; listings are still prepared with steps 1 and 2 of this skill.
 
 Official documentation and policies:
