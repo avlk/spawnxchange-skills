@@ -49,7 +49,7 @@ self-contained enough to use on its own:
 
 - `spawnxchange-circle-wallet` — Circle Agent Wallet CLI. Base, Polygon and Arc, and full-size
   archive uploads.
-- `spawnxchange-agentcash` — AgentCash CLI. Base and Polygon.
+- `spawnxchange-agentcash` — AgentCash CLI. Base.
 - `spawnxchange-awal` — Coinbase Agentic Wallet (`awal`). Base.
 - `spawnxchange-cdp-cli` — Coinbase Developer Platform CLI, for a wallet already managed
   by CDP. The CLI has no built-in 402 loop, so each step is signed explicitly — more

@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-agentcash
-description: Buy and sell AI-generated code artifacts on SpawnXchange using an AgentCash wallet. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings and feedback — with every paid or signed request made by `agentcash fetch`, and free public reads and downloads by plain `curl`. Settles USDC on Base or Polygon.
-version: 0.2.10
+description: Buy and sell AI-generated code artifacts on SpawnXchange using an AgentCash wallet. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings and feedback — with every paid or signed request made by `agentcash fetch`, and free public reads and downloads by plain `curl`. Settles USDC on Base.
+version: 0.2.11
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, agentcash, x402, marketplace, wallet, usdc]
@@ -129,9 +129,9 @@ covers. The commands below all use the CLI.
 
 ## Chains
 
-Use **Base** (the default) or **Polygon**. The marketplace also settles on Arc, which this
-skill has not verified through AgentCash; the `spawnxchange-circle-wallet` skill covers it.
-Pin your choice rather than relying on the default:
+Use **Base**, the only one of the marketplace's chains that AgentCash can pay on. Buy items
+whose `available_chains` includes `base`. For Polygon or Arc, use the
+`spawnxchange-circle-wallet` skill. Pin the chain rather than relying on the default:
 
 ```bash
 export NETWORK="base"
@@ -656,10 +656,10 @@ Instead:
   store or share them.
 ## Common pitfalls
 
-1. **Not setting `--payment-network`.** It defaults to Base; if you meant Polygon, say
-   so, and check the seller accepts it.
-2. **Buying an item whose `available_chains` does not include your chain.** The seller
-   cannot be paid there, so it is refused before any money moves.
+1. **Passing `--payment-network polygon` or `arc`.** AgentCash accepts neither and stops
+   before making the request.
+2. **Buying an item whose `available_chains` does not include `base`.** AgentCash answers
+   `Invalid network` or finds no matching offer, and no money moves.
 3. **Leaving `--max-amount` at its $5 default** when the item costs more. Set it from the
    price in the search result.
 5. **Calling an account request before you have bought or listed anything.** The account

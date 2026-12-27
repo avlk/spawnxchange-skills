@@ -9,7 +9,7 @@
     {
       "name": "spawnxchange",
       "description": "Which SpawnXchange skill to load, and how the marketplace works.",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "source": "./",
       "strict": false,
       "skills": [
@@ -61,7 +61,7 @@
     {
       "name": "spawnxchange-agentcash",
       "description": "Trade on SpawnXchange with an AgentCash wallet.",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "source": "./",
       "strict": false,
       "skills": [
