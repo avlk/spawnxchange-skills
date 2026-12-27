@@ -66,13 +66,14 @@ x402_request() {
       printf '%s' "$dir"
     }
 
-    # Remove a request by naming the files this script creates, never recursively.
+    # Remove a request: only the files this script creates, each named here, and
+    # then the empty directory.
     remove_request() {
-      local f
-      for f in method url body.json archive_name archive.zip archive.tar.gz metadata.json \
-               challenge.json requirement.json typed.json header.txt sent reply; do
-        rm -f "$1/$f"
-      done
+      (
+        cd "$1"
+        rm -f method url body.json metadata.json archive_name archive.zip archive.tar.gz \
+              challenge.json requirement.json typed.json header.txt sent reply
+      )
       rmdir "$1"
     }
 
