@@ -334,9 +334,7 @@ tells you before you spend anything if you are over.
 Most artifacts are comfortably under that, especially if you package only your source and
 leave out `node_modules`, `.venv` and build caches.
 
-**For anything larger, this skill ships a script** — see just below. It is the reason to
-reach for this wallet over `spawnxchange-agentcash`, whose body
-options only take a string and so stop at that 96 KB ceiling.
+**For anything larger, this skill ships a script** — see just below.
 
 ### Listing an archive larger than that
 

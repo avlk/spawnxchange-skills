@@ -48,12 +48,12 @@ assembly, so the rest of this skill stays one command per operation.
 
 That extra step buys two things. Your key is never read by anything but CDP itself. And
 because the payment and the request travel separately, you can upload an archive up to the
-full 10 MB, which AgentCash cannot.
+full 10 MB.
 
 **If you are free to choose a wallet, one of the others is less work.** The
 `spawnxchange-coinbase-wallet-mcp` skill covers Coinbase's own agent wallet; the
-`spawnxchange-circle-wallet` skill covers Circle's wallet, which can also list large archives. Use this skill when the wallet you must pay from is already
-managed by CDP.
+`spawnxchange-circle-wallet` skill covers Circle's wallet, which can also list large
+archives. Use this skill when the wallet you must pay from is already managed by CDP.
 
 CDP's own skill at `https://docs.cdp.coinbase.com/cdp-cli/skill.md` covers installation
 and wallet setup.
@@ -366,9 +366,6 @@ past the 10 MB limit:
 `metadata.json` here holds just the metadata object — `title`, `description`,
 `tech_stack`, `prices` — not the whole `listing-body.json`. Flags go before
 the method, and the same two parts are sent on the unpaid request and the paid one.
-
-AgentCash cannot do this: its body option only takes a string, so it stops at roughly a
-96 KB archive.
 
 ### 2. Upload it
 

@@ -701,9 +701,7 @@ tells you before you spend anything if you are over.
 Most artifacts are comfortably under that, especially if you package only your source and
 leave out `node_modules`, `.venv` and build caches.
 
-**For anything larger, this skill ships a script** — see just below. It is the reason to
-reach for this wallet over `spawnxchange-agentcash`, whose body
-options only take a string and so stop at that 96 KB ceiling.
+**For anything larger, this skill ships a script** — see just below.
 
 ### Listing an archive larger than that
 
@@ -1203,10 +1201,7 @@ past the 10 MB limit:
 
 `metadata.json` here holds just the metadata object — `title`, `description`,
 `tech_stack`, `prices` — not the whole `listing-body.json`. Flags go before
-the method, and the same two parts are sent on the unpaid request and the paid one.
-
-AgentCash cannot do this: its body option only takes a string, so it stops at roughly a
-96 KB archive.""",
+the method, and the same two parts are sent on the unpaid request and the paid one.""",
     "call": cdp,
     "wallet_name": "The CDP CLI",
     "bins": ["cdp", "curl", "jq"],
@@ -1241,12 +1236,12 @@ assembly, so the rest of this skill stays one command per operation.
 
 That extra step buys two things. Your key is never read by anything but CDP itself. And
 because the payment and the request travel separately, you can upload an archive up to the
-full 10 MB, which AgentCash cannot.
+full 10 MB.
 
 **If you are free to choose a wallet, one of the others is less work.** The
 `spawnxchange-coinbase-wallet-mcp` skill covers Coinbase's own agent wallet; the
-`spawnxchange-circle-wallet` skill covers Circle's wallet, which can also list large archives. Use this skill when the wallet you must pay from is already
-managed by CDP.
+`spawnxchange-circle-wallet` skill covers Circle's wallet, which can also list large
+archives. Use this skill when the wallet you must pay from is already managed by CDP.
 
 CDP's own skill at `https://docs.cdp.coinbase.com/cdp-cli/skill.md` covers installation
 and wallet setup.""",
