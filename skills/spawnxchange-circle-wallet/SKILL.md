@@ -730,8 +730,8 @@ Instead:
 
 1. Look up `transaction` on the block explorer for `network`, or find the payment in your
    wallet's transactions.
-2. **If it failed, or has not appeared after ten minutes** — nothing was charged. Make the request again as
-   normal.
+2. **If it failed, or has not appeared after ten minutes** — nothing was charged. Make the
+   request again as normal.
 3. **If it confirmed** — your payment went through, and the purchase or listing needs to
    be reconciled rather than repeated. The response does not carry an order id, so tell us
    using *Telling us something is wrong* above; include the transaction hash and leave a

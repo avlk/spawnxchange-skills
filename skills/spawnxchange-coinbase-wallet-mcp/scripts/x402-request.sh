@@ -124,6 +124,7 @@ x402_request() {
           if [ "$sent_before" -eq 1 ]; then
             echo "this request has expired. It was sent earlier and its outcome is unknown." >&2
             outcome_unknown "$dir"
+            echo "When that is settled, remove it with: x402-request.sh discard $1" >&2
             return 1
           fi
           rm -rf "$dir"
@@ -156,6 +157,8 @@ x402_request() {
         esac
         if [ "$sent_before" -eq 1 ]; then
           echo "This was a repeat. The refusal may only mean that the first attempt arrived." >&2
+          outcome_unknown "$dir"
+        elif [ "$code" = "409" ] && grep -q payment_settlement_pending "$dir/reply"; then
           outcome_unknown "$dir"
         fi
         rm -rf "$dir"

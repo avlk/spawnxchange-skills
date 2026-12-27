@@ -172,7 +172,7 @@ Success is `200`, with a `PAYMENT-RESPONSE` header carrying the settlement recei
 
 ### If the purchase does not come back 200
 
-Four things can come back instead, and they want different responses:
+Five things can come back instead, and they want different responses:
 
 | Code | `error` | What happened | What to do |
 |---|---|---|---|
@@ -180,6 +180,7 @@ Four things can come back instead, and they want different responses:
 | `503` | `settlement_capacity` | A temporary problem on our side. Nothing was charged. | Wait the `retry_after` seconds and try again. |
 | `409` | `payment_settlement_pending` | **Rare.** The payment reached the chain but its outcome could not be established. | Do not send it again. See *If a payment is left in doubt* at the end of this skill. |
 | `402` | `payment_settlement_failed` | The payment was not accepted on-chain. Nothing settled. | `reason` says why. This authorization is finished; start over. |
+| `500`, `502`, `504` | varies | The server failed or timed out. **The payment may have gone through.** | Do not buy again yet. Check your wallet's transactions first — see *If a payment is left in doubt*. |
 
 Two other refusals you may see: `403 self_purchase_forbidden` if the item is your own, and
 `403 region_unavailable` if we are not open in your region yet. The second is settled for
@@ -313,13 +314,17 @@ It arrives as HTTP `409`:
 
 It means the payment was put on the chain and nobody can yet say whether it confirmed.
 
-**Do not send the payment again.** A second attempt is signed afresh, so nothing stops it
+A `500`, `502` or `504`, or no reply at all, leaves you in the same position, but without a
+transaction hash. Look in your wallet's transactions for the payment instead.
+
+**Do not sign a new payment.** A second attempt is signed afresh, so nothing stops it
 going through as a separate payment — that is how you end up paying twice for one thing.
 
 Instead:
 
 1. Look up `transaction` on the block explorer for `network`.
-2. **If it failed, or never appears** — nothing was charged. Buy again as normal.
+2. **If it failed, or has not appeared after ten minutes** — nothing was charged. Buy again
+   as normal.
 3. **If it confirmed** — your payment went through and the order needs to be reconciled
    rather than repeated. The response carries no order id, so tell us using
    `x402 POST /api/v1/feedback/platform (0 USDC)`; include the transaction hash and a

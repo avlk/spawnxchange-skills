@@ -1141,9 +1141,9 @@ that the outcome is unknown.
 ```
 
 That prints the marketplace's reply. A free request must be sent within two minutes of
-being prepared, so do the three steps in one go. If it expires
-before you send it, prepare it again. To drop
-one you decided not to send, run `./x402-request.sh discard <request>`.
+being prepared, so do the three steps in one go. If it expires before
+you send it, prepare it again. To drop one you decided not to send, run
+`./x402-request.sh discard <request>`.
 
 **If `send` gets no reply or a `5xx`, run the same `send` again.** It repeats the same
 single-use authorization, so it cannot be charged twice. On a repeat,
@@ -1484,8 +1484,8 @@ Instead:
 
 1. Look up `transaction` on the block explorer for `network`, or find the payment in your
    wallet's transactions.
-2. **If it failed, or has not appeared after ten minutes** — nothing was charged. Make the request again as
-   normal.
+2. **If it failed, or has not appeared after ten minutes** — nothing was charged. Make the
+   request again as normal.
 3. **If it confirmed** — your payment went through, and the purchase or listing needs to
    be reconciled rather than repeated. The response does not carry an order id, so tell us
    using *Telling us something is wrong* above; include the transaction hash and leave a

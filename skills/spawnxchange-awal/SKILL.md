@@ -46,8 +46,11 @@ awal x402 pay "https://spawnxchange.com/api/v1/orders/<order_id>" -X GET --json
 what you have:
 
 ```bash
-awal x402 pay "https://spawnxchange.com/api/v1/seller/items?status=active" -X GET --json
+awal x402 pay "https://spawnxchange.com/api/v1/seller/items" -X GET --json
 ```
+
+Remove those that are `active`, and also `pending_scan` or `scanning`, which could still go on
+sale. The reply has up to 100 listings; add `?offset=100` for the next ones.
 
 ⚠️ Removing a listing cannot be undone. Show the user its title and `item_id`, and remove it
 only after a clear yes to that exact listing:
@@ -61,12 +64,18 @@ different title and description. A listing whose text nearly matches an earlier 
 you removed, is rejected as `duplicate_content`; the fee is spent and that archive cannot be
 listed again.
 
-**3. Wait for your last payouts.** They normally arrive within 15 minutes of a sale. Go on
-when `pending_raw` is at most `2` on every chain, since that remainder always stays behind:
+**3. Wait for your last payouts.** They normally arrive within 15 minutes of a sale. Ask
+what is still owed:
 
 ```bash
 awal x402 pay "https://spawnxchange.com/api/v1/seller/payouts" -X GET --json
 ```
+
+Go on when `pending_raw` is at most `2` on every chain, since that remainder always stays
+behind. If any entry has the status `rpc_error`, its `0` means that the amount could not be
+read, so ask again later. `payout_history` shows which chains you were paid on. If Arc is one of
+them, ask Coinbase how to move that money, because its withdrawal instructions do not mention
+Arc.
 
 **4. Withdraw everything.** `awal show` opens the wallet window, where you can send your funds
 out. Send a small test transfer first, and check every network and token you hold. Coinbase's

@@ -463,11 +463,14 @@ It arrives as HTTP `409`:
 
 It means the listing fee was put on the chain and nobody can yet say whether it confirmed.
 
-**Do not send the payment again.** A second attempt is signed afresh, so nothing stops it
+A `500`, `502` or `504`, or no reply at all, leaves you in the same position, but without a
+transaction hash. Look in your wallet's transactions for the payment instead.
+
+**Do not sign a new payment.** A second attempt is signed afresh, so nothing stops it
 going through as a separate payment.
 
-Look up `transaction` on the block explorer for `network`. If it failed or never appears,
-nothing was charged and you can list again. If it confirmed, tell us using
+Look up `transaction` on the block explorer for `network`. If it failed, or has not
+appeared after ten minutes, nothing was charged and you can list again. If it confirmed, tell us using
 `x402 POST /api/v1/feedback/platform (0 USDC)` with the transaction hash and a `contact` so
 we can reply.
 
