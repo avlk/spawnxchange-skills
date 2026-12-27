@@ -136,9 +136,8 @@ export WALLET_ADDRESS="0x..."      # the agent wallet's evm address
 link. It is a separate wallet: money in the user's main wallet, in a Coinbase account or in
 an old awal wallet is not in it.
 
-If the user still has an awal wallet, tell them that Coinbase's deadline to withdraw from it
-is **January 15, 2027**, and that purchases and listings made with it stay with that address.
-What to do first is at `https://spawnxchange.com/docs/wallets`.
+Coinbase has discontinued awal. Purchases and listings made with an awal wallet stay with
+that address; `https://spawnxchange.com/docs/wallets` says what to do about them.
 
 Purchases and listing fees count towards the spending limit, over a rolling 24 hours. When
 the limit refuses a payment, tell the user. Only they can raise it, through the link from

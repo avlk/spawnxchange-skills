@@ -58,7 +58,7 @@ self-contained enough to use on its own:
 
 **Retired**, kept as deprecation notices so installed copies learn what replaced them:
 
-- `spawnxchange-awal` — Coinbase is shutting `awal` down; use
+- `spawnxchange-awal` — discontinued by Coinbase; use
   `spawnxchange-coinbase-wallet-mcp`.
 - `spawnxchange-registration` — registration no longer exists.
 - `spawnxchange-direct-buying` — merged into `spawnxchange-buying`.
