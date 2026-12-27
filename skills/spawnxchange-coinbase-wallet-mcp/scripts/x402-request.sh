@@ -40,7 +40,11 @@
 # The host, the USDC contracts and the networks are fixed below, because the
 # reply that says what to sign is written by whoever answers the URL.
 #
-# Requires: curl, jq.
+# The script never sees a private key and has no option to change the host. It
+# writes only to its own temporary directory, and removes only the files it put
+# there.
+#
+# Requires: curl, jq, and the standard tools mktemp, date, od, head, tr, cp, rm.
 
 x402_request() {
   (
@@ -60,6 +64,16 @@ x402_request() {
       { [ -d "$dir" ] && [ ! -L "$dir" ] && [ -O "$dir" ] && [ -f "$dir/typed.json" ]; } \
         || die "no such request: $1 (it was sent, discarded or never prepared)"
       printf '%s' "$dir"
+    }
+
+    # Remove a request by naming the files this script creates, never recursively.
+    remove_request() {
+      local f
+      for f in method url body.json archive_name archive.zip archive.tar.gz metadata.json \
+               challenge.json requirement.json typed.json header.txt sent reply; do
+        rm -f "$1/$f"
+      done
+      rmdir "$1"
     }
 
     # Send the stored request, with the payment header once there is one. Prints
@@ -109,7 +123,7 @@ x402_request() {
         else
           echo "discarded $1; nothing was sent" >&2
         fi
-        rm -rf "$dir"
+        remove_request "$dir"
         return 0 ;;
 
       send)
@@ -127,17 +141,19 @@ x402_request() {
             echo "When that is settled, remove it with: x402-request.sh discard $1" >&2
             return 1
           fi
-          rm -rf "$dir"
+          remove_request "$dir"
           die "this request expired before it was sent. Nothing happened; prepare it again." 1
         fi
 
-        jq -cn --arg sig "$2" --slurpfile r "$dir/requirement.json" \
+        # The x402 payment header: a JSON object in base64, as the protocol defines.
+        # It holds the terms, the authorization and its signature, nothing else.
+        jq -rn --arg sig "$2" --slurpfile r "$dir/requirement.json" \
            --slurpfile t "$dir/typed.json" --slurpfile c "$dir/challenge.json" '
           {x402Version: 2, accepted: $r[0],
            payload: {signature: $sig, authorization: $t[0].message}}
           + (if $c[0].resource then {resource: $c[0].resource} else {} end)
-          + (if $c[0].extensions then {extensions: $c[0].extensions} else {} end)' \
-          | base64 | tr -d '\n' | sed 's/^/PAYMENT-SIGNATURE: /' > "$dir/header.txt"
+          + (if $c[0].extensions then {extensions: $c[0].extensions} else {} end)
+          | "PAYMENT-SIGNATURE: " + (tojson | @base64)' > "$dir/header.txt"
 
         : > "$dir/sent"
         if ! code=$(call "$dir" reply); then
@@ -149,7 +165,7 @@ x402_request() {
         cat "$dir/reply"; echo
         echo "HTTP $code" >&2
         case "$code" in
-          2??) rm -rf "$dir"; return 0 ;;
+          2??) remove_request "$dir"; return 0 ;;
           5??)
             echo "The server failed, so the outcome is unknown. Wait a few seconds and run the" >&2
             echo "same send command again: it cannot be charged twice." >&2
@@ -161,13 +177,13 @@ x402_request() {
         elif [ "$code" = "409" ] && grep -q payment_settlement_pending "$dir/reply"; then
           outcome_unknown "$dir"
         fi
-        rm -rf "$dir"
+        remove_request "$dir"
         return 1 ;;
 
       *) die "usage: x402-request.sh prepare|send|discard ... (see the header of this script)" ;;
     esac
 
-    # ── prepare ──────────────────────────────────────────────────────────────
+    # The rest is `prepare`.
 
     local execute=0 network="base" max_amount="" upload="" metadata="" confirm_delete=""
     while [ $# -gt 0 ]; do
@@ -220,7 +236,7 @@ x402_request() {
 
     local dir keep=0
     dir=$(mktemp -d "$tmp_root/spx-x402.XXXXXX")
-    trap '[ "$keep" -eq 1 ] || rm -rf "$dir"' EXIT
+    trap '[ "$keep" -eq 1 ] || remove_request "$dir"' EXIT
     printf '%s' "$method" > "$dir/method"
     printf '%s' "$url" > "$dir/url"
 
