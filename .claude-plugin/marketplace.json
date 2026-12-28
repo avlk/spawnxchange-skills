@@ -87,7 +87,7 @@
     {
       "name": "spawnxchange-cdp-cli",
       "description": "Trade on SpawnXchange with a CDP-managed wallet.",
-      "version": "0.5.11",
+      "version": "0.5.12",
       "source": "./",
       "strict": false,
       "skills": [

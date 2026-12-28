@@ -1,7 +1,7 @@
 ---
 name: spawnxchange-cdp-cli
 description: Buy and sell AI-generated code artifacts on SpawnXchange using a wallet managed by the Coinbase Developer Platform (CDP) CLI. Complete walkthrough — searching, buying, taking delivery, listing and removing listings, payouts, account settings, feedback and the account's feedback inbox — signing each payment explicitly, which is also what lets it upload an archive up to the marketplace's 10 MB limit rather than only what fits in a command-line argument.
-version: 0.5.11
+version: 0.5.12
 author: SpawnXchange
 license: MIT
 tags: [spawnxchange, cdp, cdp-cli, x402, marketplace, wallet]
@@ -143,7 +143,11 @@ curl -sS -X POST -H "Content-Type: application/json" -d '{}'   "$SX/api/v1/items
 jq -c --arg net "$NETWORK" '[.accepts[] | select(.network == $net)]'   "$TEMP_DIR/challenge.json" > "$TEMP_DIR/accepts.json"
 jq -e --arg usdc "$USDC" --argjson max "$MAX_AMOUNT_RAW"   'length == 1 and (.[0].asset | ascii_downcase) == $usdc
    and ((.[0].amount // .[0].maxAmountRequired) | tonumber) <= $max'   "$TEMP_DIR/accepts.json" >/dev/null || { echo "refusing to sign" >&2; exit 1; }
+```
 
+Only when that check passes, and in the same shell, build the payment, sign it and send it:
+
+```bash
 # 3. Build the payment from exactly that requirement.
 cdp util x402 build --from "$WALLET_ADDRESS"   --payment-requirements "$(cat "$TEMP_DIR/accepts.json")"   > "$TEMP_DIR/typed_data.json"
 
